@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(100),
   role ENUM('admin','teacher','student') DEFAULT 'student',
   is_active BOOLEAN DEFAULT TRUE,
+  status_updated_at DATETIME,
+  status_updated_by INT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -46,5 +46,3 @@ def course_students(course_id: int, current_user: models.User = Depends(require_
                 "grade": grade.total_score if grade else None
             })
     return result
-
-from fastapi import HTTPException

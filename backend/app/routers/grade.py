@@ -11,6 +11,8 @@ router = APIRouter(prefix="/grades", tags=["成绩"])
 def create_or_update_grade(data: schemas.GradeInput, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     if current_user.role not in ["teacher", "admin"]:
         raise HTTPException(status_code=403, detail="仅教师或管理员可录入成绩")
+    if current_user.role == "teacher" and not current_user.is_active:
+        raise HTTPException(status_code=403, detail="账号已被禁用，无法录入成绩")
     course = db.query(models.Course).filter(models.Course.id == data.course_id).first()
     if not course:
         raise HTTPException(status_code=404, detail="课程不存在")

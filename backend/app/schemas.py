@@ -17,9 +17,15 @@ class UserCreate(UserBase):
 class UserOut(UserBase):
     id: int
     is_active: bool
+    status_updated_at: Optional[datetime] = None
+    status_updated_by: Optional[int] = None
+    status_updated_by_name: Optional[str] = None
     created_at: datetime
     class Config:
         from_attributes = True
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
 
 class LoginForm(BaseModel):
     username: str

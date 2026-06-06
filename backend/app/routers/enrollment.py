@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
+from datetime import datetime
 from app.core.database import get_db
 from app.dependencies import get_current_user, require_role
 from app import models, schemas
@@ -11,6 +12,8 @@ router = APIRouter(prefix="/enrollments", tags=["选课"])
 def enroll(course_id: int, current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     if current_user.role != "student":
         raise HTTPException(status_code=403, detail="仅学生可选课")
+    if not current_user.is_active:
+        raise HTTPException(status_code=403, detail="账号已被禁用，无法选课")
     course = db.query(models.Course).filter(models.Course.id == course_id).first()
     if not course:
         raise HTTPException(status_code=404, detail="课程不存在")
@@ -25,7 +28,6 @@ def enroll(course_id: int, current_user: models.User = Depends(get_current_user)
     ).first()
     if existing:
         raise HTTPException(status_code=400, detail="已选修该课程")
-    # conflict check
     my_enrollments = db.query(models.Enrollment).filter(
         models.Enrollment.student_id == current_user.id,
         models.Enrollment.status == "enrolled"
@@ -46,6 +48,8 @@ def enroll(course_id: int, current_user: models.User = Depends(get_current_user)
 def drop_course(course_id: int, current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     if current_user.role != "student":
         raise HTTPException(status_code=403, detail="仅学生可退课")
+    if not current_user.is_active:
+        raise HTTPException(status_code=403, detail="账号已被禁用，无法退课")
     enrollment = db.query(models.Enrollment).filter(
         models.Enrollment.student_id == current_user.id,
         models.Enrollment.course_id == course_id,
@@ -87,5 +91,3 @@ def my_courses(current_user: models.User = Depends(get_current_user), db: Sessio
                 enrolled_at=e.enrolled_at
             ))
     return result
-
-from datetime import datetime

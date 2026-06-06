@@ -14,7 +14,10 @@ class User(Base):
     email = Column(String(100))
     role = Column(Enum("admin", "teacher", "student"), default="student")
     is_active = Column(Boolean, default=True)
+    status_updated_at = Column(DateTime)
+    status_updated_by = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, default=datetime.now)
+    status_updater = relationship("User", remote_side=[id])
 
 class Course(Base):
     __tablename__ = "courses"
