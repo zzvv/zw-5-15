@@ -10,10 +10,17 @@ router = APIRouter(prefix="/auth", tags=["认证"])
 @router.post("/login", response_model=schemas.TokenOut)
 def login(form: schemas.LoginForm, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.username == form.username).first()
-    if not user or not verify_password(form.password, user.password):
+    if not user:
         raise HTTPException(status_code=400, detail="用户名或密码错误")
     if not user.is_active:
-        raise HTTPException(status_code=400, detail="账号已被禁用")
+        role_msg = {
+            "student": "学生账号已被禁用，无法登录",
+            "teacher": "教师账号已被禁用，无法登录",
+            "admin": "管理员账号已被禁用，无法登录"
+        }
+        raise HTTPException(status_code=400, detail=role_msg.get(user.role, "账号已被禁用，无法登录"))
+    if not verify_password(form.password, user.password):
+        raise HTTPException(status_code=400, detail="用户名或密码错误")
     token = create_access_token({"sub": str(user.id), "role": user.role})
     return {"token": token, "user": user}
 
